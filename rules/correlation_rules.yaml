@@ -1,0 +1,84 @@
+# Correlation rules for the SIEM dashboard.
+#
+# Security teams can add/edit rules here without touching Python code.
+# Each rule describes a pattern of events to look for within a time
+# window, grouped by a shared key (source_ip or user), and the alert
+# to raise when the pattern matches.
+#
+# Supported "match" fields (matched against Event.event_type / message):
+#   event_type: exact match against Event.event_type
+#   message_contains: substring match (case-insensitive) against Event.message
+#
+# group_by: "source_ip" | "user"  -- events are only correlated together
+#   if they share this field.
+#
+# threshold: number of matching events required within window_seconds
+#   to trigger the rule.
+#
+# followed_by: (optional) a second match condition that must occur
+#   AFTER the threshold is met, within window_seconds, for the same
+#   group_by key. Used for sequence-based rules like brute force -> success.
+
+rules:
+  - name: "Brute Force Login Attempt"
+    description: "5+ failed logins from the same source IP within 5 minutes."
+    group_by: source_ip
+    match:
+      event_type: auth_failure
+    threshold: 5
+    window_seconds: 300
+    severity: high
+    risk_score: 60
+
+  - name: "Brute Force Followed By Success"
+    description: "5+ failed logins from a source IP, followed by a successful login -- classic credential-stuffing/brute-force success pattern."
+    group_by: source_ip
+    match:
+      event_type: auth_failure
+    threshold: 5
+    window_seconds: 300
+    followed_by:
+      event_type: auth_success
+      window_seconds: 60
+    severity: critical
+    risk_score: 90
+
+  - name: "Port Scan Detected"
+    description: "3+ port scan events from the same source IP within 2 minutes."
+    group_by: source_ip
+    match:
+      event_type: port_scan
+    threshold: 3
+    window_seconds: 120
+    severity: medium
+    risk_score: 40
+
+  - name: "Repeated Firewall Denies"
+    description: "10+ firewall-denied connection attempts from the same source IP within 10 minutes -- possible scanning or blocked attack traffic."
+    group_by: source_ip
+    match:
+      event_type: firewall_deny
+    threshold: 10
+    window_seconds: 600
+    severity: medium
+    risk_score: 35
+
+  - name: "SQL Injection Attempt"
+    description: "Any detected SQL injection pattern is high-confidence and doesn't need repetition to alert."
+    group_by: source_ip
+    match:
+      event_type: sql_injection_attempt
+    threshold: 1
+    window_seconds: 60
+    severity: high
+    risk_score: 70
+
+  - name: "Malware Detection"
+    description: "Any malware/virus detection event is immediately critical."
+    group_by: source_ip
+    match:
+      event_type: malware_detected
+    threshold: 1
+    window_seconds: 60
+    severity: critical
+    risk_score: 95

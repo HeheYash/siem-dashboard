@@ -1,0 +1,93 @@
+/* ---------------------------------------------------------------------
+   Sentryline design tokens
+   A SOC analyst stares at this screen for eight hours at a stretch, so
+   the palette is a quiet dark console rather than a marketing dark-mode
+   -- desaturated navy-charcoal base, one cool signal accent reserved
+   for "this needs a human", and a distinct semantic ramp for severity
+   so color alone tells an analyst how urgent something is.
+   --------------------------------------------------------------------- */
+:root {
+  --bg-0: #0B0E14;         /* app background */
+  --bg-1: #12161F;         /* panel background */
+  --bg-2: #181D29;         /* raised panel / hover */
+  --border: #262C3B;
+  --border-soft: #1B2130;
+
+  --text-hi: #E7EAF2;
+  --text-mid: #A6AEC2;
+  --text-low: #6B7284;
+
+  --signal: #49D3C8;       /* "watching" / brand accent -- teal, not the usual acid-green or clay */
+  --signal-dim: #2A6F6A;
+
+  --sev-critical: #F0554B;
+  --sev-high: #F0954B;
+  --sev-medium: #E8C24B;
+  --sev-low: #5B8FE0;
+  --sev-info: #6B7284;
+
+  --font-display: 'IBM Plex Mono', 'SFMono-Regular', monospace;
+  --font-body: 'Inter', -apple-system, sans-serif;
+
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text-hi);
+  font-family: var(--font-body);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--signal-dim);
+  color: var(--text-hi);
+}
+
+/* subtle scanline texture on the whole app -- the one deliberate
+   "console" flourish, kept faint enough not to hurt readability */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.012),
+    rgba(255, 255, 255, 0.012) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.5;
+}
+
+a { color: inherit; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-low); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
