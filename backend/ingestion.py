@@ -115,6 +115,10 @@ class _SyslogTCPHandler(socketserver.StreamRequestHandler):
             _ingest_raw_line("syslog-tcp", line.decode(errors="replace"))
 
 
+class _ReusableTCPServer(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
 def _ingest_raw_line(source: str, line: str, on_event: Optional[Callable] = None):
     if not line.strip():
         return
@@ -141,7 +145,7 @@ class SyslogServer:
 
     def start(self):
         self._udp_server = socketserver.UDPServer((self.host, self.udp_port), _SyslogUDPHandler)
-        self._tcp_server = socketserver.TCPServer((self.host, self.tcp_port), _SyslogTCPHandler)
+        self._tcp_server = _ReusableTCPServer((self.host, self.tcp_port), _SyslogTCPHandler)
 
         udp_thread = threading.Thread(target=self._udp_server.serve_forever, daemon=True)
         tcp_thread = threading.Thread(target=self._tcp_server.serve_forever, daemon=True)
@@ -152,8 +156,10 @@ class SyslogServer:
     def stop(self):
         if self._udp_server:
             self._udp_server.shutdown()
+            self._udp_server.server_close()
         if self._tcp_server:
             self._tcp_server.shutdown()
+            self._tcp_server.server_close()
 
 
 def send_test_syslog_message(message: str, host="127.0.0.1", port=5140):

@@ -27,7 +27,9 @@ from .auth import (
 )
 
 CORRELATION_INTERVAL_SECONDS = int(os.getenv("SIEM_CORRELATION_INTERVAL", "30"))
-syslog_server = ingestion.SyslogServer()
+SYSLOG_UDP_PORT = int(os.getenv("SIEM_SYSLOG_UDP_PORT", "5140"))
+SYSLOG_TCP_PORT = int(os.getenv("SIEM_SYSLOG_TCP_PORT", "5140"))
+syslog_server = ingestion.SyslogServer(udp_port=SYSLOG_UDP_PORT, tcp_port=SYSLOG_TCP_PORT)
 
 
 async def _correlation_loop():

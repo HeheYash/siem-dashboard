@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class EventIn(BaseModel):
@@ -17,6 +17,8 @@ class EventIn(BaseModel):
 
 
 class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     timestamp: datetime
     source: str
@@ -35,11 +37,10 @@ class EventOut(BaseModel):
             return v.split(",") if v else []
         return v or []
 
-    class Config:
-        from_attributes = True
-
 
 class AlertOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     created_at: datetime
     rule_name: str
@@ -59,9 +60,6 @@ class AlertOut(BaseModel):
         if isinstance(v, str):
             return v.split(",") if v else []
         return v or []
-
-    class Config:
-        from_attributes = True
 
 
 class StatsOut(BaseModel):

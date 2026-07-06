@@ -1,0 +1,4 @@
+[flake8]
+max-line-length = 110
+extend-ignore = E501, W503, E127
+exclude = .venv,venv,frontend,node_modules,__pycache__
