@@ -11,7 +11,7 @@
 [![React](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61DAFB)](frontend/package.json)
 [![Code style: flake8](https://img.shields.io/badge/lint-flake8-black)](.flake8)
 
-[Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Detection rules](#how-detection-works) · [Testing](#testing)
+[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Detection rules](#how-detection-works) · [Testing](#testing)
 
 </div>
 
@@ -20,6 +20,20 @@
 Sentryline ingests logs from multiple sources, normalizes them into one event schema, correlates them against a declarative rule set to catch real attack patterns (brute force, port scans, SQL injection attempts, malware detections), raises alerts, and surfaces all of it in a live dashboard.
 
 Built as a portfolio project to demonstrate log ingestion pipelines, detection engineering, REST API design with auth, and a real-time security operations UI — not a production SIEM (see [Scope](#scope--limitations)).
+
+## Screenshots
+
+**Overview** — event volume, severity breakdown, and recent alerts at a glance
+
+![Overview dashboard](screenshots/overview.png)
+
+**Alerts** — a brute-force attack caught by the correlation engine, ranked by severity and risk score
+
+![Alerts feed](screenshots/alerts.png)
+
+**Event log** — searchable, filterable stream of every normalized event
+
+![Event log](screenshots/events.png)
 
 ## Features
 
